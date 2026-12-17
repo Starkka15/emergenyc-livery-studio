@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>EmergeNYC Livery Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
+<body>
+<aside id="side">
+  <h1>EmergeNYC Livery Studio</h1>
+  <input id="search" type="search" placeholder="Find a vehicle" aria-label="Find a vehicle">
+  <div id="list"></div>
+</aside>
+<main>
+  <section id="view3d"><canvas id="gl"></canvas>
+    <div class="bar top">
+      <strong id="title">Pick a vehicle</strong><span id="note"></span>
+      <label><input type="checkbox" id="hidden"> Show hidden parts</label>
+      <label><input type="checkbox" id="solo"> Painted parts only</label>
+      <span class="views"><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="top">Top</button></span>
+    </div>
+    <div id="part"></div><div id="busy" hidden></div>
+    <div id="missing" hidden><p>EmergeNYC was not found on this computer.</p><p>Choose the folder that has EMERGENYC.exe in it.</p><button id="choose" class="main">Choose folder…</button></div>
+  </section>
+  <section id="view2d">
+    <div class="bar">
+      <label>Material <select id="material"></select></label>
+      <label>Lines <select id="lines"><option value="panels">Panel outlines</option><option value="all">Full mesh</option><option value="off">Off</option></select></label>
+      <label>Color <input type="color" id="linecolor" value="#00e676"></label>
+      <label title="Red = two or more places on the vehicle share that part of the texture"><input type="checkbox" id="overlap"> Show overlaps</label>
+      <button id="fit">Fit</button>
+    </div>
+    <canvas id="uv"></canvas>
+    <div id="drop">Drop your texture here</div>
+    <div class="bar">
+      <button id="open" class="main">Open texture…</button>
+      <button id="stock">Original</button><button id="grid">Test grid</button>
+      <button id="export" class="main" disabled>Make mod…</button>
+      <button id="mymods">My mods…</button>
+    </div>
+    <div class="bar">
+      <label>Template size <select id="tsize"><option>1024</option><option selected>2048</option><option>4096</option></select></label>
+      <button id="tlines" title="See-through PNG: add it as the top layer in GIMP or Photoshop">Save overlay PNG</button><button id="tguide" title="Colored, labeled map of every panel">Save labeled map</button><button id="torig">Save original</button>
+    </div>
+    <div id="changes" class="bar" hidden></div>
+    <div id="status" role="status"></div>
+  </section>
+</main>
+<dialog id="dlg"><form method="dialog">
+  <h2>Make a mod</h2>
+  <label>Vehicles <select id="m-scope"></select></label>
+  <label>Your name <input id="m-author" required maxlength="40"></label>
+  <label>Livery name <input id="m-name" required maxlength="60"></label>
+  <label>Largest texture size <select id="m-size"><option value="0">Keep as is</option><option>1024</option><option selected>2048</option><option>4096</option></select></label>
+  <p id="m-info"></p>
+  <div class="row"><button value="cancel" formnovalidate>Cancel</button><button value="zip">Save as zip</button><button value="game" class="main">Put it in my game</button></div>
+</form></dialog>
+<dialog id="mods"><form method="dialog">
+  <h2>My mods</h2>
+  <p id="mods-none">There are none in your game yet.</p>
+  <div id="mods-list"></div>
+  <p id="mods-info"></p>
+  <div class="row"><button class="main">Close</button></div>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

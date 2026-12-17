@@ -1,0 +1,4 @@
+UnityPy==1.25.4
+numpy
+Pillow
+pywebview==6.2.1
