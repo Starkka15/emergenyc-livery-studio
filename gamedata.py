@@ -24,7 +24,7 @@ ucfg.FALLBACK_UNITY_VERSION = "6000.6.0f1"
 APP_ID = "461430"
 # The departments on the Montgomery map, by the code their vehicle names start with.
 TOWNS = dict(MTG="Montgomery", MEL="Melrose", AME="Americana", RID="Ridgefield", GUL="Gull Harbor", TAN="Tannersville")
-FORMAT = 9  # bump when the cached layout changes
+FORMAT = 10  # bump when the cached layout changes
 VEHICLE_TAG = b"VehiclePermission"  # the component only drivable vehicles have
 COLOR_TEX = ("_DiffuseMap", "_BaseMap", "_MainTex", "_BaseColorMap", "_Albedo")
 COLOR_PROP = ("_DiffuseColor", "_BaseColor", "_Color")
@@ -190,6 +190,8 @@ class Game:
             col = next((colors[p] for p in COLOR_PROP if p in colors), [1, 1, 1, 1])
             rec = dict(name=m.m_Name, carPaint="_DiffuseMap" in tex, color=col, tex=None,
                        glass=bool(GLASS.search(m.m_Name)) or floats.get("_Surface") == 1)
+            if rec["carPaint"]:  # car paint: the see-through parts of the texture show this paint colour in the game
+                rec["paint"] = colors.get("_BaseColor", [1, 1, 1, 1])
             if prop:
                 tf, tp = tex[prop]
                 t = self.file(tf).objects[tp].read()

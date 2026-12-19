@@ -97,7 +97,8 @@ def build_mod(d, data):
     """Return (mod id, {relative path: bytes}) in the game's own mod layout. `data` is every image back to back."""
     author, name = slug(d["author"]) or "me", d["name"].strip() or "My livery"
     mod_id = f"{author}.{slug(name) or 'livery'}"
-    limit, files, at = int(d.get("size") or 0), {}, 0
+    # the game refuses textures over 4096 px and shrinks the rest to 2048 when it loads them
+    limit, files, at = min(int(d.get("size") or 4096), 4096), {}, 0
 
     def dump(o):
         return json.dumps(o, indent=2, ensure_ascii=False).encode()
@@ -111,6 +112,8 @@ def build_mod(d, data):
         return path
 
     for v in d["vehicles"]:
+        if len(v["materials"]) > 64:
+            raise ValueError(f"{v['name']}: a livery can change at most 64 materials, this one changes {len(v['materials'])}")
         car, materials = slug(v["name"]) or "vehicle", []
         for m in v["materials"]:
             im = Image.open(io.BytesIO(data[at:at + m["bytes"]])).convert("RGBA")

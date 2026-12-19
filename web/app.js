@@ -97,6 +97,14 @@ async function loadCar(name) {
 
 const isPlate = m => !!m.tex && /licen[sc]e|_plate$/i.test(`${m.name} ${m.tex.name}`);
 const matLabel = m => isPlate(m) ? `License plate: ${m.name}` : m.name;
+// Car paint (the game's "Beffio" shader): where the texture is see-through, the game shows the paint colour.
+const paintUnder = (img, m) => {
+  if (!m.paint || !img) return img;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d');
+  const p = m.paint.map(x => Math.round(255 * Math.min(1, Math.max(0, x))));
+  g.fillStyle = `rgb(${p[0]},${p[1]},${p[2]})`; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+};
 const setup = t => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; };
 function buildScene() {
   if (group) {
@@ -113,6 +121,7 @@ function buildScene() {
     mat.color.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
     mat.userData.base = mat.color.clone();
     if (m.tex) loader.load(`/api/texture?${q({ file: m.tex.file, id: m.tex.id, max: m.tex.w >= 2048 ? 2048 : 512 })}`, t => {
+      if (m.paint) { const p = new THREE.Texture(paintUnder(t.image, m)); t.dispose(); t = p; t.needsUpdate = true; }
       setup(t); mat.userData.stock = t; if (!mat.userData.user) { mat.map = t; mat.needsUpdate = true; } draw3d();
     });
     return mat;
@@ -177,7 +186,7 @@ function apply() {
     const u = mat.userData, src = same(i) ? red || gridImage || edit()?.image : car.materials[i].tex && edits.get(car.materials[i].name)?.image;
     if (u.src !== src) {
       u.user?.dispose(); u.user = null; u.src = src;
-      if (src) { u.user = new THREE.Texture(src); setup(u.user); u.user.needsUpdate = true; }
+      if (src) { u.user = new THREE.Texture(paintUnder(src, car.materials[i])); setup(u.user); u.user.needsUpdate = true; }
     }
     mat.map = u.user || u.stock || null; mat.needsUpdate = true;
   });
